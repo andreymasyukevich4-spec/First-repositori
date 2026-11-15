@@ -1,6 +1,6 @@
 #ifndef COLLECTION_H
 #define COLLECTION_H
-#include "Exceptions.h"
+#include "Exceptions/OutOfRangeException.h"  
 
 #include <vector>
 #include <string>

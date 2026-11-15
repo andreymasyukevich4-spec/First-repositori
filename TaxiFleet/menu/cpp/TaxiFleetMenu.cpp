@@ -7,7 +7,11 @@
 #include "../../include/Order.h"
 #include "../../include/Utils.h"
 #include "../../include/Collection.h"
-#include "../../include/Exceptions.h"
+#include "../../include/Exceptions/DuplicateException.h"
+#include "../../include/Exceptions/InvalidDataException.h"
+#include "../../include/Exceptions/NotFoundException.h"
+#include "../../include/Exceptions/OutOfRangeException.h"
+#include "../../include/Exceptions/ConstraintException.h"
 #include <iostream>
 
 using namespace std;
@@ -661,6 +665,105 @@ void showCollectionDemo(TaxiFleet& fleet) {
     } while (choice != 0);
 }
 
+void showTestExceptionsMenu(TaxiFleet& fleet) {
+    int choice;
+    do {
+        cout << "\n!TEST EXCEPTIONS MENU!\n";
+        cout << "1. Test Duplicate (Add new car with regNumber)\n";
+        cout << "2. Test Invalid Data (Edit car year)\n";
+        cout << "3. Test Not Found (Find car by regNumber)\n";
+        cout << "4. Test Out of Range (Get car by bad index)\n";
+        cout << "5. Test Constraint (Assign order with custom passengers)\n";
+        cout << "0. Back\n";
+        cout << "Choice: ";
+
+        if (!(cin >> choice)) {
+            clearInput();
+            continue;
+        }
+        clearInput();
+
+        switch (choice) {
+            case 1: {
+                cout << "\n--- Duplicate Test ---\n";
+                string r = readString("Enter Registration Number (try existing one): ");
+                string m = readString("Enter Model: ");
+                try {
+                    fleet.addSedan(r, m, 2020, 4, "Test Driver", 10.0, false);
+                    cout << "Sedan added successfully (no duplicate found).\n";
+                } catch (const DuplicateException& e) {
+                    cout << "SUCCESS: Caught error -> " << e.what() << "\n";
+                }
+                break;
+            }
+            case 2: {
+                cout << "\n--- Invalid Data Test ---\n";
+                if (fleet.getCars().empty()) {
+                    cout << "No cars available. Add one first.\n";
+                    break;
+                }
+                int idx = readIndex("Enter car index to edit: ", fleet.getCars().size());
+                int y = readPositiveInt("Enter new Year (try 1800 to trigger error): ");
+                try {
+                    fleet.getCars().get(idx)->setYear(y);
+                    cout << "Year updated successfully.\n";
+                } catch (const InvalidDataException& e) {
+                    cout << "SUCCESS: Caught error -> " << e.what() << "\n";
+                }
+                break;
+            }
+            case 3: {
+                cout << "\n--- Not Found Test ---\n";
+                string searchNum = readString("Enter Registration Number to find: ");
+                int idx = fleet.getCars().find([searchNum](Car* c) { return c->getRegNumber() == searchNum; });
+                if (idx == -1) {
+                    try {
+                        throw NotFoundException("Car not found in collection!");
+                    } catch (const NotFoundException& e) {
+                        cout << "SUCCESS: Caught error -> " << e.what() << "\n";
+                    }
+                } else {
+                    cout << "Car found at index " << idx << ". (No exception).\n";
+                }
+                break;
+            }
+            case 4: {
+                cout << "\n--- Out of Range Test ---\n";
+                int idx;
+                cout << "Enter index to get car (try 99): ";
+                cin >> idx;
+                clearInput();
+                try {
+                    Car* c = fleet.getCars().get(idx);
+                    cout << "Got car: " << c->getModel() << "\n";
+                } catch (const OutOfRangeException& e) {
+                    cout << "SUCCESS: Caught error -> " << e.what() << "\n";
+                }
+                break;
+            }
+            case 5: {
+                cout << "\n--- Constraint Test ---\n";
+                int p = readPositiveInt("Enter number of passengers (try 99): ");
+                string f = readString("Enter From Address: ");
+                string to = readString("Enter To Address: ");
+                Order newOrder(f, to, p);
+                fleet.addOrder(newOrder);
+                int lastIdx = fleet.getOrders().size() - 1;
+                try {
+                    fleet.assignOrder(lastIdx);
+                } catch (const ConstraintException& e) {
+                    cout << "SUCCESS: Caught error -> " << e.what() << "\n";
+                }
+                break;
+            }
+            case 0:
+                break;
+            default:
+                cout << "Invalid choice!\n";
+        }
+    } while (choice != 0);
+}
+
 void showTaxiFleetMenu(TaxiFleet& fleet) {
     int choice;
     do {
@@ -678,6 +781,7 @@ void showTaxiFleetMenu(TaxiFleet& fleet) {
         cout << "11. Inheritance demonstration\n";
         cout << "12. Polymorphic calculation\n";
         cout << "13. Template Collection demonstration\n";
+        cout << "14. Test Exceptions\n";
         cout << "0. Back to Main Menu\n";
         cout << "Choice: ";
 
@@ -702,6 +806,7 @@ void showTaxiFleetMenu(TaxiFleet& fleet) {
             case 11: showInheritanceDemo(fleet); break;
             case 12: showPolymorphicCalculation(fleet); break;
             case 13: showCollectionDemo(fleet); break;
+            case 14: showTestExceptionsMenu(fleet); break;
             case 0: cout << "Returning to Main Menu...\n"; break;
             default: cout << "Invalid choice! Try again.\n";
         }

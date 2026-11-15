@@ -2,7 +2,8 @@
 #include "../include/Sedan.h"
 #include "../include/Minivan.h"
 #include "../include/ElectricCar.h"
-#include "../include/Exceptions.h"
+#include "../include/Exceptions/DuplicateException.h"
+#include "../include/Exceptions/ConstraintException.h"
 #include <iostream>
 
 using namespace std;
