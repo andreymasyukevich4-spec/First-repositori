@@ -1,5 +1,6 @@
 #ifndef COLLECTION_H
 #define COLLECTION_H
+#include "Exceptions.h"
 
 #include <vector>
 #include <string>
@@ -29,8 +30,18 @@ public:
         return items.size();
     }
 
+    T& get(int index) {
+        if (index < 0 || index >= (int)items.size()) {
+            throw OutOfRangeException("Index out of range in Collection::get!");
+        }
+        return items[index];
+    }
+
     const T& get(int index) const{
-        return items.at(index);
+         if (index < 0 || index >= (int)items.size()) {
+        throw OutOfRangeException("Index out of range in Collection::get!");
+        }
+        return items[index];
     }
 
         T& operator[](int index) {

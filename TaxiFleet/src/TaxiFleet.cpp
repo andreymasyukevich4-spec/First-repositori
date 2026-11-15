@@ -2,6 +2,7 @@
 #include "../include/Sedan.h"
 #include "../include/Minivan.h"
 #include "../include/ElectricCar.h"
+#include "../include/Exceptions.h"
 #include <iostream>
 
 using namespace std;
@@ -16,16 +17,31 @@ TaxiFleet::~TaxiFleet() {
 
 void TaxiFleet::addSedan(const string& regNumber, const string& model, int year, int seats,
                           const string& driverName, double fuelConsumption, bool hasSkiHatch) {
+                            for (int i = 0; i < cars.size(); ++i) {
+        if (cars.get(i)->getRegNumber() == regNumber) {
+            throw DuplicateException("Car with this regNumber already exists!");
+        }
+    }
     cars.add(new Sedan(regNumber, model, year, seats, driverName, fuelConsumption, hasSkiHatch));
 }
 
 void TaxiFleet::addMinivan(const string& regNumber, const string& model, int year, int seats,
                             const string& driverName, double fuelConsumption, bool hasThirdRow) {
+                                for (int i = 0; i < cars.size(); ++i) {
+        if (cars.get(i)->getRegNumber() == regNumber) {
+            throw DuplicateException("Car with this regNumber already exists!");
+        }
+    }
     cars.add(new Minivan(regNumber, model, year, seats, driverName, fuelConsumption, hasThirdRow));
 }
 
 void TaxiFleet::addElectricCar(const string& regNumber, const string& model, int year, int seats,
                                 const string& driverName, double batteryCapacity, int chargeLevel) {
+                                    for (int i = 0; i < cars.size(); ++i) {
+        if (cars.get(i)->getRegNumber() == regNumber) {
+            throw DuplicateException("Car with this regNumber already exists!");
+        }
+    }
     cars.add(new ElectricCar(regNumber, model, year, seats, driverName, batteryCapacity, chargeLevel));
 }
 
@@ -81,8 +97,7 @@ void TaxiFleet::assignOrder(int orderIndex) {
     Car* car = findSuitableCar(order.getPassengers());
 
     if (car == nullptr) {
-        cout << "No suitable car for order (" << order.getPassengers() << " passengers).\n";
-        return;
+        throw ConstraintException("No suitable car with enough seats for this order!");
     }
 
     cout << "Order assigned to car " << car->getModel()

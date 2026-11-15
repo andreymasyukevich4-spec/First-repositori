@@ -1,4 +1,5 @@
 #include "../include/Car.h"
+#include "../include/Exceptions.h"
 
 using namespace std;
 
@@ -9,8 +10,6 @@ Car::Car(const string& regNumber, const string& model, int year, int seats, cons
 
 void Car::setRegNumber(const string& regNumber) { this->regNumber = regNumber; }
 void Car::setModel(const string& model) { this->model = model; }
-void Car::setYear(int year) { this->year = year; }
-void Car::setSeats(int seats) { this->seats = seats; }
 void Car::setDriverName(const string& driverName) { this->driverName = driverName; }
 
 string Car::getRegNumber() const { return regNumber; }
@@ -43,4 +42,18 @@ istream& operator>>(istream& is, Car& car) {
 
 bool isSuitableForOrder(const Car& car, int passengers) {
     return car.seats >= passengers;
+}
+
+void Car::setSeats(int seats) { 
+    if (seats <= 0) {
+        throw InvalidDataException("Seats count must be greater than 0!");
+    }
+    this->seats = seats; 
+}
+
+void Car::setYear(int year) {
+    if (year < 1900 || year > 2026) {
+        throw InvalidDataException("Invalid year!");
+    }
+    this->year = year;
 }

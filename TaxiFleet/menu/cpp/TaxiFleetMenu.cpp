@@ -7,6 +7,7 @@
 #include "../../include/Order.h"
 #include "../../include/Utils.h"
 #include "../../include/Collection.h"
+#include "../../include/Exceptions.h"
 #include <iostream>
 
 using namespace std;
@@ -20,8 +21,14 @@ void addSedanMenu(TaxiFleet& fleet) {
     string d = readString("Enter Driver Name: ");
     double fuel = readPositiveInt("Enter Fuel Consumption (l/100km): ");
     int ski = readBool("Has ski hatch? (1-yes, 0-no): ");
-    fleet.addSedan(r, m, y, s, d, fuel, ski == 1);
-    cout << "Sedan successfully added!\n";
+        try {
+        fleet.addSedan(r, m, y, s, d, fuel, ski == 1);
+        cout << "Sedan successfully added!\n";
+    } catch (const DuplicateException& e) {
+        cout << "Error: " << e.what() << "\n";
+    } catch (const InvalidDataException& e) {
+        cout << "Error: " << e.what() << "\n";
+    }
 }
 
 void addMinivanMenu(TaxiFleet& fleet) {
@@ -33,8 +40,14 @@ void addMinivanMenu(TaxiFleet& fleet) {
     string d = readString("Enter Driver Name: ");
     double fuel = readPositiveInt("Enter Fuel Consumption (l/100km): ");
     int thirdRow = readBool("Has third row? (1-yes, 0-no): ");
-    fleet.addMinivan(r, m, y, s, d, fuel, thirdRow == 1);
-    cout << "Minivan successfully added!\n";
+        try {
+        fleet.addSedan(r, m, y, s, d, fuel, thirdRow == 1);
+        cout << "Sedan successfully added!\n";
+    } catch (const DuplicateException& e) {
+        cout << "Error: " << e.what() << "\n";
+    } catch (const InvalidDataException& e) {
+        cout << "Error: " << e.what() << "\n";
+    }
 }
 
 void addElectricCarMenu(TaxiFleet& fleet) {
@@ -46,8 +59,14 @@ void addElectricCarMenu(TaxiFleet& fleet) {
     string d = readString("Enter Driver Name: ");
     double battery = readPositiveInt("Enter Battery Capacity (kWh): ");
     int charge = readPositiveInt("Enter Charge Level (%): ");
-    fleet.addElectricCar(r, m, y, s, d, battery, charge);
-    cout << "ElectricCar successfully added!\n";
+        try {
+        fleet.addSedan(r, m, y, s, d, battery, charge);
+        cout << "Sedan successfully added!\n";
+    } catch (const DuplicateException& e) {
+        cout << "Error: " << e.what() << "\n";
+    } catch (const InvalidDataException& e) {
+        cout << "Error: " << e.what() << "\n";
+    }
 }
 
 void addCarMenu(TaxiFleet& fleet) {
@@ -102,7 +121,11 @@ void assignOrderMenu(TaxiFleet& fleet) {
     cout << "\n!Assigning order!\n";
     cout << "Available orders: 0 to " << fleet.getOrders().size() - 1 << "\n";
     int idx = readIndex("Enter order index to assign: ", fleet.getOrders().size());
+    try {
     fleet.assignOrder(idx);
+    } catch (const ConstraintException& e) {
+        cout << "Error: " << e.what() << "\n";
+    }
 }
 
 void editCarMenu(TaxiFleet& fleet) {
@@ -112,97 +135,111 @@ void editCarMenu(TaxiFleet& fleet) {
     }
     cout << "\n!Editing car characteristics!\n";
     cout << "Available cars: 0 to " << fleet.getCars().size() - 1 << "\n";
-    int idx = readIndex("Enter car index: ", fleet.getCars().size());
+    
+    try {
+        int idx = readIndex("Enter car index: ", fleet.getCars().size());
 
-    Car* car = fleet.getCars()[idx];
-    cout << "\nCurrent car: " << car->getType() << "\n";
+        Car* car = fleet.getCars().get(idx); // Используем get, так как теперь Collection
+        cout << "\nCurrent car: " << car->getType() << "\n";
 
-    cout << "\nWhat to change?\n";
-    cout << "1. Seats\n";
-    cout << "2. Model\n";
-    cout << "3. Driver Name\n";
-    cout << "4. Specific fields\n";
-    cout << "Choice: ";
-    int sub;
-    if (cin >> sub) {
-        clearInput();
-        if (sub == 1) {
-            int seats = readPositiveInt("Enter new number of seats: ");
-            car->setSeats(seats);
-            cout << "Seats updated!\n";
-        } else if (sub == 2) {
-            string model = readString("Enter new model: ");
-            car->setModel(model);
-            cout << "Model updated!\n";
-        } else if (sub == 3) {
-            string driver = readString("Enter new driver name: ");
-            car->setDriverName(driver);
-            cout << "Driver updated!\n";
-        } else if (sub == 4) {
-            string type = car->getType();
-            if (type == "Sedan") {
-                Sedan* s = dynamic_cast<Sedan*>(car);
-                if (s) {
-                    cout << "1. Ski hatch\n";
-                    cout << "2. Fuel consumption\n";
-                    cout << "Choice: ";
-                    int c;
-                    cin >> c;
-                    clearInput();
-                    if (c == 1) {
-                        int val = readBool("Has ski hatch? (1-yes, 0-no): ");
-                        s->setHasSkiHatch(val == 1);
-                        cout << "Ski hatch updated!\n";
-                    } else if (c == 2) {
-                        double fuel = readPositiveInt("Enter new fuel consumption (l/100km): ");
-                        s->setFuelConsumption(fuel);
-                        cout << "Fuel consumption updated!\n";
+        cout << "\nWhat to change?\n";
+        cout << "1. Seats\n";
+        cout << "2. Model\n";
+        cout << "3. Driver Name\n";
+        cout << "4. Specific fields\n";
+        cout << "Choice: ";
+        int sub;
+        if (cin >> sub) {
+            clearInput();
+            
+            try {
+                if (sub == 1) {
+                    int seats = readPositiveInt("Enter new number of seats: ");
+                    car->setSeats(seats); // Здесь может вылететь InvalidDataException
+                    cout << "Seats updated!\n";
+                } else if (sub == 2) {
+                    string model = readString("Enter new model: ");
+                    car->setModel(model);
+                    cout << "Model updated!\n";
+                } else if (sub == 3) {
+                    string driver = readString("Enter new driver name: ");
+                    car->setDriverName(driver);
+                    cout << "Driver updated!\n";
+                } else if (sub == 4) {
+                    string type = car->getType();
+                    if (type == "Sedan") {
+                        Sedan* s = dynamic_cast<Sedan*>(car);
+                        if (s) {
+                            cout << "1. Ski hatch\n";
+                            cout << "2. Fuel consumption\n";
+                            cout << "Choice: ";
+                            int c;
+                            cin >> c;
+                            clearInput();
+                            if (c == 1) {
+                                int val = readBool("Has ski hatch? (1-yes, 0-no): ");
+                                s->setHasSkiHatch(val == 1);
+                                cout << "Ski hatch updated!\n";
+                            } else if (c == 2) {
+                                double fuel = readPositiveInt("Enter new fuel consumption (l/100km): ");
+                                s->setFuelConsumption(fuel);
+                                cout << "Fuel consumption updated!\n";
+                            }
+                        }
+                    } else if (type == "Minivan") {
+                        Minivan* m = dynamic_cast<Minivan*>(car);
+                        if (m) {
+                            cout << "1. Third row\n";
+                            cout << "2. Fuel consumption\n";
+                            cout << "Choice: ";
+                            int c;
+                            cin >> c;
+                            clearInput();
+                            if (c == 1) {
+                                int val = readBool("Has third row? (1-yes, 0-no): ");
+                                m->setHasThirdRow(val == 1);
+                                cout << "Third row updated!\n";
+                            } else if (c == 2) {
+                                double fuel = readPositiveInt("Enter new fuel consumption (l/100km): ");
+                                m->setFuelConsumption(fuel);
+                                cout << "Fuel consumption updated!\n";
+                            }
+                        }
+                    } else if (type == "Electric") {
+                        ElectricCar* e = dynamic_cast<ElectricCar*>(car);
+                        if (e) {
+                            cout << "1. Charge level\n";
+                            cout << "2. Battery capacity\n";
+                            cout << "Choice: ";
+                            int c;
+                            cin >> c;
+                            clearInput();
+                            if (c == 1) {
+                                int charge = readPositiveInt("Enter new charge level (%): ");
+                                e->setChargeLevel(charge);
+                                cout << "Charge level updated!\n";
+                            } else if (c == 2) {
+                                double battery = readPositiveInt("Enter new battery capacity (kWh): ");
+                                e->setBatteryCapacity(battery);
+                                cout << "Battery capacity updated!\n";
+                            }
+                        }
                     }
+                } else {
+                    cout << "Invalid choice!\n";
                 }
-            } else if (type == "Minivan") {
-                Minivan* m = dynamic_cast<Minivan*>(car);
-                if (m) {
-                    cout << "1. Third row\n";
-                    cout << "2. Fuel consumption\n";
-                    cout << "Choice: ";
-                    int c;
-                    cin >> c;
-                    clearInput();
-                    if (c == 1) {
-                        int val = readBool("Has third row? (1-yes, 0-no): ");
-                        m->setHasThirdRow(val == 1);
-                        cout << "Third row updated!\n";
-                    } else if (c == 2) {
-                        double fuel = readPositiveInt("Enter new fuel consumption (l/100km): ");
-                        m->setFuelConsumption(fuel);
-                        cout << "Fuel consumption updated!\n";
-                    }
-                }
-            } else if (type == "Electric") {
-                ElectricCar* e = dynamic_cast<ElectricCar*>(car);
-                if (e) {
-                    cout << "1. Charge level\n";
-                    cout << "2. Battery capacity\n";
-                    cout << "Choice: ";
-                    int c;
-                    cin >> c;
-                    clearInput();
-                    if (c == 1) {
-                        int charge = readPositiveInt("Enter new charge level (%): ");
-                        e->setChargeLevel(charge);
-                        cout << "Charge level updated!\n";
-                    } else if (c == 2) {
-                        double battery = readPositiveInt("Enter new battery capacity (kWh): ");
-                        e->setBatteryCapacity(battery);
-                        cout << "Battery capacity updated!\n";
-                    }
-                }
+            } catch (const InvalidDataException& e) {
+                cout << "Error: " << e.what() << "\n";
+            } catch (const exception& e) {
+                cout << "Unexpected error: " << e.what() << "\n";
             }
         } else {
-            cout << "Invalid choice!\n";
+            clearInput();
         }
-    } else {
-        clearInput();
+    } catch (const OutOfRangeException& e) {
+        cout << "Error: " << e.what() << "\n";
+    } catch (const exception& e) {
+        cout << "Unexpected error: " << e.what() << "\n";
     }
 }
 
@@ -492,7 +529,7 @@ void showCollectionDemo(TaxiFleet& fleet) {
             continue;
         }
         clearInput();
-
+        try {
         switch (choice) {
             case 1:
                 cout << "\nAll cars in collection:\n";
@@ -508,7 +545,10 @@ void showCollectionDemo(TaxiFleet& fleet) {
                     cout << "Collection is empty.\n";
                     break;
                 }
-                int idx = readIndex("Enter index: ", carCollection.size());
+                int idx;
+                cout << "Enter index: ";
+                cin >> idx;
+                clearInput();
                 cout << *carCollection.get(idx) << "\n";
                 break;
             }
@@ -517,12 +557,12 @@ void showCollectionDemo(TaxiFleet& fleet) {
                 int foundIndex = carCollection.find([searchNum](Car* c) {
                     return c->getRegNumber() == searchNum;
                 });
-                if (foundIndex != -1) {
-                    cout << "Found at index: " << foundIndex << "\n";
-                    cout << *carCollection.get(foundIndex) << "\n";
-                } else {
-                    cout << "Not found.\n";
+                            if (foundIndex == -1) {
+                    throw NotFoundException("Car with this regNumber not found in collection!");
                 }
+                
+                cout << "Found at index: " << foundIndex << "\n";
+                cout << *carCollection.get(foundIndex) << "\n";
                 break;
             }
             case 5: {
@@ -541,8 +581,8 @@ void showCollectionDemo(TaxiFleet& fleet) {
                 break;
             case 7:
                 cout << "\nFiltered cars (more than 4 seats):\n";
-                filterAndPrint(carCollection, [](Car* c) {
-                    if (c->getSeats() > 4) {
+                filterAndPrint(carCollection, [](Car* c){
+                    if (c->getSeats() > 4){
                         cout << *c << "\n";
                     }
                     return c->getSeats() > 4;
@@ -608,7 +648,16 @@ void showCollectionDemo(TaxiFleet& fleet) {
                 break;
             default:
                 cout << "Invalid choice!\n";
+                }
+            }
+            catch (const NotFoundException& e) {
+            cout << "Error: " << e.what() << "\n";
+        } catch (const OutOfRangeException& e) {
+            cout << "Error: " << e.what() << "\n";
+        } catch (const exception& e) {
+            cout << "Error: " << e.what() << "\n";
         }
+
     } while (choice != 0);
 }
 
@@ -636,7 +685,7 @@ void showTaxiFleetMenu(TaxiFleet& fleet) {
             cout << "Input error! Please enter a number.\n";
             clearInput();
             continue;
-        }
+        };
         clearInput();
 
         switch (choice) {
