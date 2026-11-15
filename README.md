@@ -23,6 +23,12 @@ Built a class hierarchy:
 ### LAB 4: Polymorphism and Abstract Classes
 Made the base class abstract by adding virtual methods (`print`, `readFrom`, `getType`). Implemented dynamic polymorphism through a collection of pointers (`vector<Car*>`) and added a specific calculation method (`calculateCostPerKm`) that behaves differently for each car type.
 
+### LAB 5: Templates
+Created a template class Collection<T> (instead of std::vector) and an external template function filterAndPrint. Implemented methods for adding, removing, searching (via lambda predicates), and printing. Demonstrated the template's independence from the data type using Car* and Order.
+
+### LAB 6: Exceptions
+Added custom exception classes (DuplicateException, InvalidDataException, NotFoundException, ConstraintException, OutOfRangeException). Implemented throw in methods for validation (e.g., duplicates, incorrect data) and try-catch blocks in the menu to handle errors gracefully without crashing the program.
+
 ---
 
 **SonarCloud Check:**  
