@@ -12,7 +12,9 @@
 #include "../../include/Exceptions/NotFoundException.h"
 #include "../../include/Exceptions/OutOfRangeException.h"
 #include "../../include/Exceptions/ConstraintException.h"
+#include "../../include/FileManager.h"
 #include <iostream>
+#include <fstream>
 
 using namespace std;
 
@@ -764,6 +766,57 @@ void showTestExceptionsMenu(TaxiFleet& fleet) {
     } while (choice != 0);
 }
 
+void showFileMenu(TaxiFleet& fleet) {
+    int choice;
+    do {
+        cout << "\n!FILE OPERATIONS!\n";
+        cout << "1. Save current state to file\n";
+        cout << "2. Load state from file\n";
+        cout << "3. Generate text report\n";
+        cout << "4. View log file\n";
+        cout << "0. Back\n";
+        cout << "Choice: ";
+
+        if (!(cin >> choice)) { clearInput(); continue; }
+        clearInput();
+
+        try {
+            switch (choice) {
+                case 1:
+                    FileManager::saveToFile(fleet, "fleet_data.txt");
+                    cout << "Data saved successfully.\n";
+                    break;
+                case 2:
+                    FileManager::loadFromFile(fleet, "fleet_data.txt");
+                    cout << "Data loaded successfully.\n";
+                    break;
+                case 3:
+                    FileManager::generateReport(fleet, "report.txt");
+                    cout << "Report generated successfully.\n";
+                    break;
+                case 4: {
+                    ifstream logFile("log.txt");
+                    if (!logFile.is_open()) {
+                        cout << "Log file is empty or not found.\n";
+                        break;
+                    }
+                    string line;
+                    cout << "\n--- LOG ---\n";
+                    while (getline(logFile, line)) {
+                        cout << line << "\n";
+                    }
+                    logFile.close();
+                    break;
+                }
+                case 0: break;
+                default: cout << "Invalid choice!\n";
+            }
+        } catch (const exception& e) {
+            cout << "Error: " << e.what() << "\n";
+        }
+    } while (choice != 0);
+}
+
 void showTaxiFleetMenu(TaxiFleet& fleet) {
     int choice;
     do {
@@ -782,6 +835,7 @@ void showTaxiFleetMenu(TaxiFleet& fleet) {
         cout << "12. Polymorphic calculation\n";
         cout << "13. Template Collection demonstration\n";
         cout << "14. Test Exceptions\n";
+        cout << "15. File Operations\n";
         cout << "0. Back to Main Menu\n";
         cout << "Choice: ";
 
@@ -807,6 +861,7 @@ void showTaxiFleetMenu(TaxiFleet& fleet) {
             case 12: showPolymorphicCalculation(fleet); break;
             case 13: showCollectionDemo(fleet); break;
             case 14: showTestExceptionsMenu(fleet); break;
+            case 15: showFileMenu(fleet); break;
             case 0: cout << "Returning to Main Menu...\n"; break;
             default: cout << "Invalid choice! Try again.\n";
         }

@@ -38,6 +38,9 @@ public:
 
     Collection<Car*>& getCars() { return cars; }
     Collection<Order>& getOrders() { return orders; }
+    
+    const Collection<Car*>& getCars() const { return cars; }
+    const Collection<Order>& getOrders() const { return orders; }
 
     TaxiFleet& operator+=(Car* car);
     TaxiFleet& operator-=(Car* car);
