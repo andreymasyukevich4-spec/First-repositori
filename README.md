@@ -31,6 +31,11 @@ Added custom exception classes (DuplicateException, InvalidDataException, NotFou
 
 ---
 
+### LAB 7: File I/O and Streams
+Implemented file input/output operations using <fstream>. Created a FileManager class to save and load the fleet state (fleet_data.txt) and generate a text report (report.txt). Added a logging system (log.txt) that records actions like saving, loading, and generating reports. Implemented checks for file opening errors and handled data loading exceptions. The program automatically restores the saved state upon startup.
+
+---
+
 **SonarCloud Check:**  
 [https://sonarcloud.io/organizations/andreymasyukevich4-spec/projects](https://sonarcloud.io/organizations/andreymasyukevich4-spec/projects)
 
