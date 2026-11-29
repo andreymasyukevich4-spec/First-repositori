@@ -782,18 +782,24 @@ void showFileMenu(TaxiFleet& fleet) {
 
         try {
             switch (choice) {
-                case 1:
-                    FileManager::saveToFile(fleet, "fleet_data.txt");
-                    cout << "Data saved successfully.\n";
+                case 1: {
+                    string filename = readString("Enter filename to save (e.g. my_fleet.txt): ");
+                    FileManager::saveToFile(fleet, filename);
+                    cout << "Data saved successfully to " << filename << ".\n";
                     break;
-                case 2:
-                    FileManager::loadFromFile(fleet, "fleet_data.txt");
-                    cout << "Data loaded successfully.\n";
+                }
+                case 2: {
+                    string filename = readString("Enter filename to load: ");
+                    FileManager::loadFromFile(fleet, filename);
+                    cout << "Data loaded successfully from " << filename << ".\n";
                     break;
-                case 3:
-                    FileManager::generateReport(fleet, "report.txt");
+                }
+                case 3: {
+                    string filename = readString("Enter report filename (e.g. report.txt): ");
+                    FileManager::generateReport(fleet, filename);
                     cout << "Report generated successfully.\n";
                     break;
+                }
                 case 4: {
                     ifstream logFile("log.txt");
                     if (!logFile.is_open()) {
