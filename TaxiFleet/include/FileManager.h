@@ -13,10 +13,10 @@ private:
     static string getCurrentDateTime();
 
 public:
+    static void logAction(const string& action, const string& type = "INFO", const string& filename = "log.txt");
     static void saveToFile(const TaxiFleet& fleet, const string& filename);
     static void loadFromFile(TaxiFleet& fleet, const string& filename);
     static void generateReport(const TaxiFleet& fleet, const string& filename);
-    static void logAction(const string& action, const string& filename = "log.txt");
 };
 
 #endif

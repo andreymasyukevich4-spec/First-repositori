@@ -27,13 +27,17 @@ void addSedanMenu(TaxiFleet& fleet) {
     string d = readString("Enter Driver Name: ");
     double fuel = readPositiveInt("Enter Fuel Consumption (l/100km): ");
     int ski = readBool("Has ski hatch? (1-yes, 0-no): ");
-        try {
+
+    try {
         fleet.addSedan(r, m, y, s, d, fuel, ski == 1);
         cout << "Sedan successfully added!\n";
+        FileManager::logAction("Added new Sedan: " + r, "INFO");
     } catch (const DuplicateException& e) {
         cout << "Error: " << e.what() << "\n";
+        FileManager::logAction("Failed to add Sedan (duplicate): " + r, "ERROR");
     } catch (const InvalidDataException& e) {
         cout << "Error: " << e.what() << "\n";
+        FileManager::logAction("Failed to add Sedan (invalid data): " + r, "ERROR");
     }
 }
 
@@ -45,14 +49,18 @@ void addMinivanMenu(TaxiFleet& fleet) {
     int s = readPositiveInt("Enter Seats: ");
     string d = readString("Enter Driver Name: ");
     double fuel = readPositiveInt("Enter Fuel Consumption (l/100km): ");
-    int thirdRow = readBool("Has third row? (1-yes, 0-no): ");
-        try {
-        fleet.addSedan(r, m, y, s, d, fuel, thirdRow == 1);
-        cout << "Sedan successfully added!\n";
+    int third = readBool("Has third row? (1-yes, 0-no): ");
+
+    try {
+        fleet.addMinivan(r, m, y, s, d, fuel, third == 1);
+        cout << "Minivan successfully added!\n";
+        FileManager::logAction("Added new Minivan: " + r, "INFO");
     } catch (const DuplicateException& e) {
         cout << "Error: " << e.what() << "\n";
+        FileManager::logAction("Failed to add Minivan (duplicate): " + r, "ERROR");
     } catch (const InvalidDataException& e) {
         cout << "Error: " << e.what() << "\n";
+        FileManager::logAction("Failed to add Minivan (invalid data): " + r, "ERROR");
     }
 }
 
@@ -65,13 +73,17 @@ void addElectricCarMenu(TaxiFleet& fleet) {
     string d = readString("Enter Driver Name: ");
     double battery = readPositiveInt("Enter Battery Capacity (kWh): ");
     int charge = readPositiveInt("Enter Charge Level (%): ");
-        try {
-        fleet.addSedan(r, m, y, s, d, battery, charge);
-        cout << "Sedan successfully added!\n";
+
+    try {
+        fleet.addElectricCar(r, m, y, s, d, battery, charge);
+        cout << "ElectricCar successfully added!\n";
+        FileManager::logAction("Added new ElectricCar: " + r, "INFO");
     } catch (const DuplicateException& e) {
         cout << "Error: " << e.what() << "\n";
+        FileManager::logAction("Failed to add ElectricCar (duplicate): " + r, "ERROR");
     } catch (const InvalidDataException& e) {
         cout << "Error: " << e.what() << "\n";
+        FileManager::logAction("Failed to add ElectricCar (invalid data): " + r, "ERROR");
     }
 }
 
@@ -819,6 +831,7 @@ void showFileMenu(TaxiFleet& fleet) {
             }
         } catch (const exception& e) {
             cout << "Error: " << e.what() << "\n";
+            FileManager::logAction("File operation error: " + string(e.what()), "ERROR");
         }
     } while (choice != 0);
 }

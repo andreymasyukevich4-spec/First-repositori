@@ -1,6 +1,8 @@
 #include "../include/FileManager.h"
 #include "../include/Sedan.h"
 #include "../include/Minivan.h"
+#include "../include/Exceptions/InvalidDataException.h"
+#include "../include/Exceptions/DuplicateException.h"
 #include "../include/ElectricCar.h"
 #include <fstream>
 #include <iostream>
@@ -22,10 +24,10 @@ string FileManager::getCurrentDateTime() {
     return string(buffer);
 }
 
-void FileManager::logAction(const string& action, const string& filename) {
+void FileManager::logAction(const string& action, const string& type, const string& filename) {
     ofstream file(filename, ios::app);
     if (file.is_open()) {
-        file << "[" << getCurrentDateTime() << "] " << action << "\n";
+        file << "[" << getCurrentDateTime() << "] [" << type << "] " << action << "\n";
         file.close();
     }
 }
@@ -102,8 +104,12 @@ void FileManager::parseCar(TaxiFleet& fleet, const string& line) {
             ss >> charge;
             fleet.addElectricCar(r, m, y, s, d, bat, charge);
         }
-    } catch (...) {
-        cout << "Skipping invalid car data.\n";
+    } catch (const DuplicateException& e) {
+        logAction("Duplicate car skipped: " + r, "ERROR");
+    } catch (const InvalidDataException& e) {
+        logAction("Invalid car data skipped: " + r, "ERROR");
+    } catch (const exception& e) {
+        logAction("Unknown error while parsing car: " + line, "ERROR");
     }
 }
 
@@ -114,12 +120,18 @@ void FileManager::parseOrder(TaxiFleet& fleet, const string& line) {
     getline(ss, from, ';');
     getline(ss, to, ';');
     ss >> p;
+    try {
     fleet.addOrder(Order(from, to, p));
+    } catch (const exception& e) {
+        logAction("Error parsing order: " + line, "ERROR");
+    }
 }
+
 
 void FileManager::loadFromFile(TaxiFleet& fleet, const string& filename) {
     ifstream file(filename);
     if (!file.is_open()) {
+        logAction("Failed to open file for reading: " + filename, "ERROR");
         throw runtime_error("Could not open file for reading!");
     }
 
@@ -160,7 +172,7 @@ void FileManager::loadFromFile(TaxiFleet& fleet, const string& filename) {
         }
     }
     file.close();
-    logAction("Loaded state from " + filename);
+    logAction("Loaded state from " + filename, "INFO");
 }
 
 void FileManager::generateReport(const TaxiFleet& fleet, const string& filename) {
