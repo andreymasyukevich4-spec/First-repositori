@@ -77,6 +77,7 @@ Testing/
 *.pdb
 *.o
 *.out
+*.txt
 
 # Папки сборки
 build/
