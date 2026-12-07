@@ -1,9 +1,9 @@
 #include "../include/FileManager.h"
 #include "../include/Sedan.h"
 #include "../include/Minivan.h"
-#include "../include/Exceptions/InvalidDataException.h"
-#include "../include/Exceptions/DuplicateException.h"
 #include "../include/ElectricCar.h"
+#include "../include/Exceptions/DuplicateException.h"
+#include "../include/Exceptions/InvalidDataException.h"
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -14,11 +14,11 @@ using namespace std;
 string FileManager::getCurrentDateTime() {
     time_t now = time(nullptr);
     tm timeInfo{};
-    #ifdef _WIN32
-        localtime_s(&timeInfo, &now);
-    #else
-        localtime_r(&now, &timeInfo);
-    #endif
+#ifdef _WIN32
+    localtime_s(&timeInfo, &now);
+#else
+    localtime_r(&now, &timeInfo);
+#endif
     char buffer[80];
     strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &timeInfo);
     return string(buffer);
@@ -32,48 +32,34 @@ void FileManager::logAction(const string& action, const string& type, const stri
     }
 }
 
-void FileManager::saveToFile(const TaxiFleet& fleet, const string& filename) {
-    ofstream file(filename);
-    if (!file.is_open()) {
-        throw runtime_error("Could not open file for writing!");
+
+void FileManager::saveCar(ofstream& file, Car* car) {
+    file << car->getType() << ";"
+         << car->getRegNumber() << ";"
+         << car->getModel() << ";"
+         << car->getYear() << ";"
+         << car->getSeats() << ";"
+         << car->getDriverName();
+
+    if (car->getType() == "Sedan") {
+        Sedan* s = dynamic_cast<Sedan*>(car);
+        file << ";" << s->getFuelConsumption() << ";" << s->getHasSkiHatch();
+    } else if (car->getType() == "Minivan") {
+        Minivan* m = dynamic_cast<Minivan*>(car);
+        file << ";" << m->getFuelConsumption() << ";" << m->getHasThirdRow();
+    } else if (car->getType() == "Electric") {
+        ElectricCar* e = dynamic_cast<ElectricCar*>(car);
+        file << ";" << e->getBatteryCapacity() << ";" << e->getChargeLevel();
     }
-
-    file << "[CARS]\n";
-    file << fleet.getCars().size() << "\n";
-    for (int i = 0; i < fleet.getCars().size(); ++i) {
-        Car* car = fleet.getCars().get(i);
-        file << car->getType() << ";"
-             << car->getRegNumber() << ";"
-             << car->getModel() << ";"
-             << car->getYear() << ";"
-             << car->getSeats() << ";"
-             << car->getDriverName();
-
-        if (car->getType() == "Sedan") {
-            Sedan* s = dynamic_cast<Sedan*>(car);
-            file << ";" << s->getFuelConsumption() << ";" << s->getHasSkiHatch();
-        } else if (car->getType() == "Minivan") {
-            Minivan* m = dynamic_cast<Minivan*>(car);
-            file << ";" << m->getFuelConsumption() << ";" << m->getHasThirdRow();
-        } else if (car->getType() == "Electric") {
-            ElectricCar* e = dynamic_cast<ElectricCar*>(car);
-            file << ";" << e->getBatteryCapacity() << ";" << e->getChargeLevel();
-        }
-        file << "\n";
-    }
-
-    file << "[ORDERS]\n";
-    file << fleet.getOrders().size() << "\n";
-    for (int i = 0; i < fleet.getOrders().size(); ++i) {
-        Order o = fleet.getOrders().get(i);
-        file << o.getFromAddress() << ";"
-             << o.getToAddress() << ";"
-             << o.getPassengers() << "\n";
-    }
-
-    file.close();
-    logAction("Saved state to " + filename);
+    file << "\n";
 }
+
+void FileManager::saveOrder(ofstream& file, const Order& order) {
+    file << order.getFromAddress() << ";"
+         << order.getToAddress() << ";"
+         << order.getPassengers() << "\n";
+}
+
 
 void FileManager::parseCar(TaxiFleet& fleet, const string& line) {
     stringstream ss(line);
@@ -92,24 +78,36 @@ void FileManager::parseCar(TaxiFleet& fleet, const string& line) {
             double fuel; int ski;
             ss >> fuel; ss.ignore();
             ss >> ski;
+            
+            string extra;
+            if (getline(ss, extra, ';')) throw InvalidDataException("Too many fields");
+
             fleet.addSedan(r, m, y, s, d, fuel, ski == 1);
         } else if (type == "Minivan") {
             double fuel; int third;
             ss >> fuel; ss.ignore();
             ss >> third;
+            
+            string extra;
+            if (getline(ss, extra, ';')) throw InvalidDataException("Too many fields");
+
             fleet.addMinivan(r, m, y, s, d, fuel, third == 1);
         } else if (type == "Electric") {
             double bat; int charge;
             ss >> bat; ss.ignore();
             ss >> charge;
+            
+            string extra;
+            if (getline(ss, extra, ';')) throw InvalidDataException("Too many fields");
+
             fleet.addElectricCar(r, m, y, s, d, bat, charge);
         }
     } catch (const DuplicateException& e) {
-        logAction("Duplicate car skipped: " + r, "ERROR");
+        cout << "Error loading car (duplicate): " << e.what() << " | RegNumber: " << r << "\n";
+        logAction("Failed to load car (duplicate): " + r, "ERROR");
     } catch (const InvalidDataException& e) {
-        logAction("Invalid car data skipped: " + r, "ERROR");
-    } catch (const exception& e) {
-        logAction("Unknown error while parsing car: " + line, "ERROR");
+        cout << "Error loading car (invalid data): " << e.what() << " | RegNumber: " << r << "\n";
+        logAction("Failed to load car (invalid data): " + r, "ERROR");
     }
 }
 
@@ -120,13 +118,56 @@ void FileManager::parseOrder(TaxiFleet& fleet, const string& line) {
     getline(ss, from, ';');
     getline(ss, to, ';');
     ss >> p;
-    try {
     fleet.addOrder(Order(from, to, p));
-    } catch (const exception& e) {
-        logAction("Error parsing order: " + line, "ERROR");
+}
+
+void FileManager::writeReportHeader(ofstream& file, const TaxiFleet& fleet) {
+    file << "=== TAXI FLEET REPORT ===\n";
+    file << "Generated at: " << getCurrentDateTime() << "\n\n";
+    file << "Total cars: " << fleet.getCars().size() << "\n";
+    file << "Total orders: " << fleet.getOrders().size() << "\n\n";
+}
+
+void FileManager::writeReportCars(ofstream& file, const TaxiFleet& fleet) {
+    file << "--- Cars ---\n";
+    for (int i = 0; i < fleet.getCars().size(); ++i) {
+        Car* c = fleet.getCars().get(i);
+        file << c->getType() << ": " << c->getModel() << " (" << c->getRegNumber() << ")\n";
+    }
+    file << "\n";
+}
+
+void FileManager::writeReportOrders(ofstream& file, const TaxiFleet& fleet) {
+    file << "--- Orders ---\n";
+    for (int i = 0; i < fleet.getOrders().size(); ++i) {
+        Order o = fleet.getOrders().get(i);
+        file << "From: " << o.getFromAddress() << " To: " << o.getToAddress() 
+             << " (Passengers: " << o.getPassengers() << ")\n";
     }
 }
 
+void FileManager::saveToFile(const TaxiFleet& fleet, const string& filename) {
+    ofstream file(filename);
+    if (!file.is_open()) {
+        logAction("Failed to open file for writing: " + filename, "ERROR");
+        throw runtime_error("Could not open file for writing!");
+    }
+
+    file << "[CARS]\n";
+    file << fleet.getCars().size() << "\n";
+    for (int i = 0; i < fleet.getCars().size(); ++i) {
+        saveCar(file, fleet.getCars().get(i));
+    }
+
+    file << "[ORDERS]\n";
+    file << fleet.getOrders().size() << "\n";
+    for (int i = 0; i < fleet.getOrders().size(); ++i) {
+        saveOrder(file, fleet.getOrders().get(i));
+    }
+
+    file.close();
+    logAction("Saved state to " + filename, "INFO");
+}
 
 void FileManager::loadFromFile(TaxiFleet& fleet, const string& filename) {
     ifstream file(filename);
@@ -145,31 +186,19 @@ void FileManager::loadFromFile(TaxiFleet& fleet, const string& filename) {
     while (getline(file, line)) {
         if (line.empty()) continue;
         
-        if (line == "[CARS]") {
-            state = CARS;
-            expected = 0;
-            continue;
-        } else if (line == "[ORDERS]") {
-            state = ORDERS;
-            expected = 0;
-            continue;
-        }
+        if (line == "[CARS]") { state = CARS; expected = 0; continue; }
+        else if (line == "[ORDERS]") { state = ORDERS; expected = 0; continue; }
 
         if (expected == 0) {
-            expected = stoi(line);
+            try { expected = stoi(line); } catch (...) { continue; }
             continue;
         }
 
-        if (state == CARS) {
-            parseCar(fleet, line);
-        } else if (state == ORDERS) {
-            parseOrder(fleet, line);
-        }
+        if (state == CARS) parseCar(fleet, line);
+        else if (state == ORDERS) parseOrder(fleet, line);
+
         count++;
-        if (count >= expected) {
-            expected = 0;
-            count = 0;
-        }
+        if (count >= expected) { expected = 0; count = 0; }
     }
     file.close();
     logAction("Loaded state from " + filename, "INFO");
@@ -178,20 +207,14 @@ void FileManager::loadFromFile(TaxiFleet& fleet, const string& filename) {
 void FileManager::generateReport(const TaxiFleet& fleet, const string& filename) {
     ofstream file(filename);
     if (!file.is_open()) {
+        logAction("Failed to open file for report: " + filename, "ERROR");
         throw runtime_error("Could not open file for report!");
     }
 
-    file << "=== TAXI FLEET REPORT ===\n";
-    file << "Generated at: " << getCurrentDateTime() << "\n\n";
-    file << "Total cars: " << fleet.getCars().size() << "\n";
-    file << "Total orders: " << fleet.getOrders().size() << "\n\n";
-
-    file << "--- Cars ---\n";
-    for (int i = 0; i < fleet.getCars().size(); ++i) {
-        Car* c = fleet.getCars().get(i);
-        file << c->getType() << ": " << c->getModel() << " (" << c->getRegNumber() << ")\n";
-    }
+    writeReportHeader(file, fleet);
+    writeReportCars(file, fleet);
+    writeReportOrders(file, fleet);
 
     file.close();
-    logAction("Generated report " + filename);
+    logAction("Generated report " + filename, "INFO");
 }
