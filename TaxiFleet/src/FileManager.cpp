@@ -154,13 +154,11 @@ void FileManager::saveToFile(const TaxiFleet& fleet, const string& filename) {
     }
 
     file << "[CARS]\n";
-    file << fleet.getCars().size() << "\n";
     for (int i = 0; i < fleet.getCars().size(); ++i) {
         saveCar(file, fleet.getCars().get(i));
     }
 
     file << "[ORDERS]\n";
-    file << fleet.getOrders().size() << "\n";
     for (int i = 0; i < fleet.getOrders().size(); ++i) {
         saveOrder(file, fleet.getOrders().get(i));
     }
@@ -181,25 +179,26 @@ void FileManager::loadFromFile(TaxiFleet& fleet, const string& filename) {
 
     string line;
     enum State { NONE, CARS, ORDERS } state = NONE;
-    int count = 0, expected = 0;
 
     while (getline(file, line)) {
         if (line.empty()) continue;
         
-        if (line == "[CARS]") { state = CARS; expected = 0; continue; }
-        else if (line == "[ORDERS]") { state = ORDERS; expected = 0; continue; }
-
-        if (expected == 0) {
-            try { expected = stoi(line); } catch (...) { continue; }
-            continue;
+        if (line == "[CARS]") { 
+            state = CARS; 
+            continue; 
+        }
+        else if (line == "[ORDERS]") { 
+            state = ORDERS; 
+            continue; 
         }
 
-        if (state == CARS) parseCar(fleet, line);
-        else if (state == ORDERS) parseOrder(fleet, line);
-
-        count++;
-        if (count >= expected) { expected = 0; count = 0; }
+        if (state == CARS) {
+            parseCar(fleet, line);
+        } else if (state == ORDERS) {
+            parseOrder(fleet, line);
+        }
     }
+
     file.close();
     logAction("Loaded state from " + filename, "INFO");
 }
