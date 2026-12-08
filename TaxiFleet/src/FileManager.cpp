@@ -192,6 +192,10 @@ void FileManager::loadFromFile(TaxiFleet& fleet, const string& filename) {
             continue; 
         }
 
+        if (state != NONE && line.find(';') == string::npos) {
+           throw InvalidDataException("Invalid line in file (no separator): " + line);
+        }
+
         if (state == CARS) {
             parseCar(fleet, line);
         } else if (state == ORDERS) {

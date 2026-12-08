@@ -829,6 +829,9 @@ void showFileMenu(TaxiFleet& fleet) {
                 case 0: break;
                 default: cout << "Invalid choice!\n";
             }
+        } catch (const InvalidDataException& e) {
+            cout << "Error: " << e.what() << "\n";
+            FileManager::logAction("File load error: " + string(e.what()), "ERROR");
         } catch (const exception& e) {
             cout << "Error: " << e.what() << "\n";
             FileManager::logAction("File operation error: " + string(e.what()), "ERROR");
