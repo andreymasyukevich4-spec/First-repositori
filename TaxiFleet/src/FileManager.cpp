@@ -124,26 +124,38 @@ void FileManager::parseOrder(TaxiFleet& fleet, const string& line) {
 void FileManager::writeReportHeader(ofstream& file, const TaxiFleet& fleet) {
     file << "=== TAXI FLEET REPORT ===\n";
     file << "Generated at: " << getCurrentDateTime() << "\n\n";
-    file << "Total cars: " << fleet.getCars().size() << "\n";
-    file << "Total orders: " << fleet.getOrders().size() << "\n\n";
+    file << "----------------------------------------\n\n";
 }
 
 void FileManager::writeReportCars(ofstream& file, const TaxiFleet& fleet) {
-    file << "--- Cars ---\n";
-    for (int i = 0; i < fleet.getCars().size(); ++i) {
-        Car* c = fleet.getCars().get(i);
-        file << c->getType() << ": " << c->getModel() << " (" << c->getRegNumber() << ")\n";
+    file << "--- CARS ---\n";
+    if (fleet.getCars().size() == 0) {
+        file << "No cars in the fleet.\n";
+    } else {
+        for (int i = 0; i < fleet.getCars().size(); ++i) {
+            Car* c = fleet.getCars().get(i);
+            file << i + 1 << ". " << c->getType() 
+                 << " | Model: " << c->getModel() 
+                 << " | RegNumber: " << c->getRegNumber() 
+                 << " | Seats: " << c->getSeats() << "\n";
+        }
     }
     file << "\n";
 }
 
 void FileManager::writeReportOrders(ofstream& file, const TaxiFleet& fleet) {
-    file << "--- Orders ---\n";
-    for (int i = 0; i < fleet.getOrders().size(); ++i) {
-        Order o = fleet.getOrders().get(i);
-        file << "From: " << o.getFromAddress() << " To: " << o.getToAddress() 
-             << " (Passengers: " << o.getPassengers() << ")\n";
+    file << "--- ORDERS ---\n";
+    if (fleet.getOrders().size() == 0) {
+        file << "No orders in the fleet.\n";
+    } else {
+        for (int i = 0; i < fleet.getOrders().size(); ++i) {
+            Order o = fleet.getOrders().get(i);
+            file << i + 1 << ". From: " << o.getFromAddress() 
+                 << " -> To: " << o.getToAddress() 
+                 << " | Passengers: " << o.getPassengers() << "\n";
+        }
     }
+    file << "\n";
 }
 
 void FileManager::saveToFile(const TaxiFleet& fleet, const string& filename) {
