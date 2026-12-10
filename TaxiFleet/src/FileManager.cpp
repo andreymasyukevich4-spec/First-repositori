@@ -122,9 +122,8 @@ void FileManager::parseOrder(TaxiFleet& fleet, const string& line) {
 }
 
 void FileManager::writeReportHeader(ofstream& file, const TaxiFleet& fleet) {
-    file << "=== TAXI FLEET REPORT ===\n";
+    file << "!TAXI FLEET REPORT!\n";
     file << "Generated at: " << getCurrentDateTime() << "\n\n";
-    file << "----------------------------------------\n\n";
 }
 
 void FileManager::writeReportCars(ofstream& file, const TaxiFleet& fleet) {
@@ -193,25 +192,26 @@ void FileManager::loadFromFile(TaxiFleet& fleet, const string& filename) {
     enum State { NONE, CARS, ORDERS } state = NONE;
 
     while (getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
         
-        if (line == "[CARS]") { 
-            state = CARS; 
-            continue; 
-        }
-        else if (line == "[ORDERS]") { 
-            state = ORDERS; 
-            continue; 
-        }
+        if (line == "[CARS]") { state = CARS; continue; }
+        else if (line == "[ORDERS]") { state = ORDERS; continue; }
 
         if (state != NONE && line.find(';') == string::npos) {
-           throw InvalidDataException("Invalid line in file (no separator): " + line);
+            logAction("Skipped invalid line in file: " + line, "ERROR");
+            continue; 
         }
 
-        if (state == CARS) {
-            parseCar(fleet, line);
-        } else if (state == ORDERS) {
-            parseOrder(fleet, line);
+        try {
+            if (state == CARS) {
+                parseCar(fleet, line);
+            } else if (state == ORDERS) {
+                parseOrder(fleet, line);
+            }
+        } catch (const exception& e) {
+            cout << "Error loading line: " << e.what() << "\n";
+            logAction("Skipped line due to error: " + string(e.what()), "ERROR");
         }
     }
 
