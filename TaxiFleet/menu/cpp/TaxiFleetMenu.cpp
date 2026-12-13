@@ -13,6 +13,7 @@
 #include "../../include/Exceptions/OutOfRangeException.h"
 #include "../../include/Exceptions/ConstraintException.h"
 #include "../../include/FileManager.h"
+#include "../../include/AnalyticsManager.h"
 #include <iostream>
 #include <fstream>
 
@@ -839,6 +840,80 @@ void showFileMenu(TaxiFleet& fleet) {
     } while (choice != 0);
 }
 
+void showAnalyticsMenu(TaxiFleet& fleet) {
+    int choice;
+    do {
+        cout << "\n!STL ANALYTICS MENU!\n";
+        cout << "1. Sort cars by seats (sort)\n";
+        cout << "2. Find cars by model (find_if)\n";
+        cout << "3. Show min/max seats (min_element, max_element)\n";
+        cout << "4. Count cars with condition (count_if)\n";
+        cout << "5. Group cars by type (map)\n";
+        cout << "6. Show unique drivers (set)\n";
+        cout << "7. Show general statistics\n";
+        cout << "8. Add car (using STL)\n";
+        cout << "9. Remove cars by model (using STL erase-remove)\n";
+        cout << "0. Back\n";
+        cout << "Choice: ";
+
+        if (!(cin >> choice)) { clearInput(); continue; }
+        clearInput();
+
+        switch (choice) {
+            case 1: AnalyticsManager::sortCarsBySeats(fleet); break;
+            case 2: {
+                string model = readString("Enter model to search: ");
+                AnalyticsManager::findCarsByModel(fleet, model);
+                break;
+            }
+            case 3: AnalyticsManager::getMinMaxSeats(fleet); break;
+            case 4: {
+                int minSeats = readPositiveInt("Enter min seats: ");
+                AnalyticsManager::countCarsWithCondition(fleet, minSeats);
+                break;
+            }
+            case 5: AnalyticsManager::groupCarsByType(fleet); break;
+            case 6: AnalyticsManager::getUniqueDrivers(fleet); break;
+            case 7: AnalyticsManager::printStatistics(fleet); break;
+            case 8: {
+                cout << "\nWhich car to add?\n";
+                cout << "1. Sedan\n2. Minivan\n3. ElectricCar\nChoice: ";
+                int typeChoice;
+                cin >> typeChoice;
+                clearInput();
+
+                string r = readString("Enter Registration Number: ");
+                string m = readString("Enter Model: ");
+                int y = readYear("Enter Year: ");
+                int s = readPositiveInt("Enter Seats: ");
+                string d = readString("Enter Driver Name: ");
+
+                if (typeChoice == 1) {
+                    double fuel = readPositiveInt("Enter Fuel Consumption: ");
+                    int ski = readBool("Has ski hatch? (1-yes, 0-no): ");
+                    AnalyticsManager::addCarSTL(fleet, new Sedan(r, m, y, s, d, fuel, ski == 1));
+                } else if (typeChoice == 2) {
+                    double fuel = readPositiveInt("Enter Fuel Consumption: ");
+                    int third = readBool("Has third row? (1-yes, 0-no): ");
+                    AnalyticsManager::addCarSTL(fleet, new Minivan(r, m, y, s, d, fuel, third == 1));
+                } else if (typeChoice == 3) {
+                    double bat = readPositiveInt("Enter Battery Capacity: ");
+                    int charge = readPositiveInt("Enter Charge Level: ");
+                    AnalyticsManager::addCarSTL(fleet, new ElectricCar(r, m, y, s, d, bat, charge));
+                }
+                break;
+            }
+            case 9: {
+                string model = readString("Enter model to remove: ");
+                AnalyticsManager::removeCarsByModelSTL(fleet, model);
+                break;
+            }
+            case 0: break;
+            default: cout << "Invalid choice!\n";
+        }
+    } while (choice != 0);
+}
+
 void showTaxiFleetMenu(TaxiFleet& fleet) {
     int choice;
     do {
@@ -858,6 +933,7 @@ void showTaxiFleetMenu(TaxiFleet& fleet) {
         cout << "13. Template Collection demonstration\n";
         cout << "14. Test Exceptions\n";
         cout << "15. File Operations\n";
+        cout << "16. STL Analytics\n";
         cout << "0. Back to Main Menu\n";
         cout << "Choice: ";
 
@@ -884,6 +960,7 @@ void showTaxiFleetMenu(TaxiFleet& fleet) {
             case 13: showCollectionDemo(fleet); break;
             case 14: showTestExceptionsMenu(fleet); break;
             case 15: showFileMenu(fleet); break;
+            case 16: showAnalyticsMenu(fleet); break;
             case 0: cout << "Returning to Main Menu...\n"; break;
             default: cout << "Invalid choice! Try again.\n";
         }

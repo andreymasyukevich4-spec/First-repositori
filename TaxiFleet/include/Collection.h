@@ -71,6 +71,11 @@ public:
         }
         return -1;
     }
+    
+    auto begin() { return items.begin(); }
+    auto end() { return items.end(); }
+    auto begin() const { return items.begin(); }
+    auto end() const { return items.end(); }
 };
 
 template <typename T, typename Predicate>
