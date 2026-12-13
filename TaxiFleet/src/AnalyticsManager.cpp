@@ -48,14 +48,24 @@ void AnalyticsManager::sortCarsBySeats(TaxiFleet& fleet) {
 }
 
 void AnalyticsManager::findCarsByModel(const TaxiFleet& fleet, const string& model) {
-    bool found = false;
-    for_each(fleet.getCars().begin(), fleet.getCars().end(), [&](Car* car) {
+    auto it = find_if(fleet.getCars().begin(), fleet.getCars().end(), [&model](Car* car) {
+        return car->getModel() == model;
+    });
+
+    if (it == fleet.getCars().end()) {
+        cout << "No cars found with model: " << model << "\n";
+        return;
+    }
+
+    cout << "First found car with model " << model << ":\n";
+    cout << "  " << (*it)->getRegNumber() << " (" << (*it)->getType() << ")\n";
+
+    cout << "\nAll cars with model " << model << ":\n";
+    for_each(fleet.getCars().begin(), fleet.getCars().end(), [&model](Car* car) {
         if (car->getModel() == model) {
-            cout << "Found: " << car->getRegNumber() << " (" << car->getModel() << ")\n";
-            found = true;
+            cout << "  " << car->getRegNumber() << " (" << car->getType() << ")\n";
         }
     });
-    if (!found) cout << "No cars found with model: " << model << "\n";
 }
 
 void AnalyticsManager::getMinMaxSeats(const TaxiFleet& fleet) {
