@@ -29,9 +29,11 @@ Created a template class Collection<T> (instead of std::vector) and an external 
 ### LAB 6: Exceptions
 Added custom exception classes (DuplicateException, InvalidDataException, NotFoundException, ConstraintException, OutOfRangeException). Implemented throw in methods for validation (e.g., duplicates, incorrect data) and try-catch blocks in the menu to handle errors gracefully without crashing the program.
 
-
 ### LAB 7: File I/O and Streams
 Implemented file input/output operations using <fstream>. Created a FileManager class to save and load the fleet state (fleet_data.txt) and generate a text report (report.txt). Added a logging system (log.txt) that records actions like saving, loading, and generating reports. Implemented checks for file opening errors and handled data loading exceptions. The program automatically restores the saved state upon startup.
+
+### LAB 8: Standard Template Library (STL)
+Implemented an AnalyticsManager class to process fleet data using STL containers (vector, map, set) and algorithms (sort, find_if, min_element, max_element, count_if, for_each). Added functions for sorting cars, searching by criteria, calculating statistics, grouping by type, and managing unique drivers. Used lambda expressions for custom filtering and the erase-remove idiom for STL-based object deletion.
 
 ---
 
