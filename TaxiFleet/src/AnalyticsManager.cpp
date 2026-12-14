@@ -90,14 +90,17 @@ void AnalyticsManager::countCarsWithCondition(const TaxiFleet& fleet, int minSea
 }
 
 void AnalyticsManager::groupCarsByType(const TaxiFleet& fleet) {
-    map<string, int> typeCount;
+    map<string, vector<Car*>> groupedCars;
     for_each(fleet.getCars().begin(), fleet.getCars().end(), [&](Car* car) {
-        typeCount[car->getType()]++;
+        groupedCars[car->getType()].push_back(car);
     });
 
     cout << "Cars grouped by type:\n";
-    for (const auto& pair : typeCount) {
-        cout << "  " << pair.first << ": " << pair.second << "\n";
+    for (const auto& pair : groupedCars) {
+        cout << "  " << pair.first << " (" << pair.second.size() << ")\n";
+        for (Car* car : pair.second ) {
+            cout << "    - " << car->getRegNumber() << "\n";
+        }
     }
 }
 
